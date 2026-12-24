@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_process">:server</string>
+    <string name="app_icon">default icon</string>
+    <string name="vpn_notification_title">Alimsuni virtual apps network</string>
+    <string name="vpn_notification_description">Network access for your virtual apps is on</string>
+</resources>

@@ -1,0 +1,5 @@
+ext {
+    compileSdkVersion = 36
+    minSdk = 33
+    targetSdkVersion = 35
+}

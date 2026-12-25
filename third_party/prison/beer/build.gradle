@@ -1,4 +1,6 @@
-apply plugin: 'com.android.library'
+plugins {
+    id 'com.android.library' version '9.1.1'
+}
 
 android {
     namespace 'com.swift.sandhook'
@@ -47,7 +49,7 @@ gradle.taskGraph.afterTask { task ->
         String filePath64 = file.getAbsolutePath();
         if (filePath64.endsWith(".so") && filePath64.contains("arm64-v8a")){
             String filePath32 = filePath64.replace("arm64-v8a","armeabi-v7a");
-            def commandLine = "cp -rf " + filePath64 +" " +filePath32
+            String commandLine = "cp -rf " + filePath64 +" " +filePath32;
         }
     }
 }

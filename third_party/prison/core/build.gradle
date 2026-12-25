@@ -1,4 +1,6 @@
-apply plugin: 'com.android.library'
+plugins {
+    id 'com.android.library' version '9.1.1'
+}
 
 android {
     namespace 'com.android.prison'

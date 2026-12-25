@@ -43,6 +43,7 @@ android {
             // التصليح هنا: الـ Debug يستعمل المفتاح التلقائي (Default)
             // هكا الـ GitHub Actions يجم يخرجلك APK حتى من غير Keystore
             signingConfig signingConfigs.debug
+            applicationIdSuffix ".debug"
         }
     }
 

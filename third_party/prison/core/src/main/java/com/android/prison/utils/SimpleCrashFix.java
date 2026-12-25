@@ -46,35 +46,29 @@ public class SimpleCrashFix {
                 public void uncaughtException(Thread thread, Throwable throwable) {
                     // Check if this is the specific null context crash we're trying to prevent
                     if (isNullContextCrash(throwable)) {
-                        Logger.w(TAG, "Caught null context crash, preventing crash: " + throwable.getMessage());
-                        return; // Prevent crash
+                        Logger.w(TAG, "Null context crash detected: " + throwable.getMessage());
                     }
 
                     // Check for Google Play Services crashes
-                    if (isGooglePlayServicesCrash(throwable)) {
-                        Logger.w(TAG, "Caught Google Play Services crash, preventing crash: " + throwable.getMessage());
-                        return; // Prevent crash - Google Play Services crashes are not critical
+                    else if (isGooglePlayServicesCrash(throwable)) {
+                        Logger.w(TAG, "Google Play Services crash detected: " + throwable.getMessage());
                     }
 
                     // Check for WebView crashes
-                    if (isWebViewCrash(throwable)) {
-                        Logger.w(TAG, "Caught WebView crash, preventing crash: " + throwable.getMessage());
-                        return; // Prevent crash - WebView crashes can be handled gracefully
+                    else if (isWebViewCrash(throwable)) {
+                        Logger.w(TAG, "WebView crash detected: " + throwable.getMessage());
                     }
 
                     // Check for AttributionSource crashes
-                    if (isAttributionSourceCrash(throwable)) {
-                        Logger.w(TAG, "Caught AttributionSource crash, preventing crash: " + throwable.getMessage());
-                        return; // Prevent crash - AttributionSource issues can be fixed
+                    else if (isAttributionSourceCrash(throwable)) {
+                        Logger.w(TAG, "AttributionSource crash detected: " + throwable.getMessage());
                     }
 
                     // Check for social media app specific crashes
-                    if (isSocialMediaAppCrash(throwable)) {
-                        Logger.w(TAG, "Caught social media app crash, preventing crash: " + throwable.getMessage());
-                        return; // Prevent crash - Social media apps should not crash
+                    else if (isSocialMediaAppCrash(throwable)) {
+                        Logger.w(TAG, "Social media app crash detected: " + throwable.getMessage());
                     }
 
-                    // For other crashes, delegate to the original handler
                     if (currentHandler != null) {
                         currentHandler.uncaughtException(thread, throwable);
                     }

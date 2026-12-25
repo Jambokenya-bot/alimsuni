@@ -23,6 +23,7 @@ import com.android.prison.base.PActivityThread;
 public class CrashMonitor {
     private static final String TAG = CrashMonitor.class.getSimpleName();
     private static boolean sIsInitialized = false;
+    private static Thread.UncaughtExceptionHandler sPreviousExceptionHandler;
     
     // Crash statistics
     private static final AtomicInteger sTotalCrashes = new AtomicInteger(0);
@@ -142,11 +143,21 @@ public class CrashMonitor {
      */
     private static void installGlobalCrashHandlers() {
         try {
+            sPreviousExceptionHandler = Thread.getDefaultUncaughtExceptionHandler();
+            if (sPreviousExceptionHandler == null) {
+                Logger.w(TAG, "No default exception handler is available; leaving it unchanged");
+                return;
+            }
+
             // Install Java exception handler
             Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
                 @Override
                 public void uncaughtException(Thread thread, Throwable throwable) {
-                    handleCrash("JavaException", thread, throwable);
+                    try {
+                        handleCrash("JavaException", thread, throwable);
+                    } finally {
+                        sPreviousExceptionHandler.uncaughtException(thread, throwable);
+                    }
                 }
             });
             
@@ -252,18 +263,8 @@ public class CrashMonitor {
             String crashKey = crashType + "_" + System.currentTimeMillis();
             sCrashHistory.put(crashKey, crashInfo);
             
-            // Attempt recovery
-            boolean recovered = attemptCrashRecovery(crashInfo);
-            
-            if (recovered) {
-                sRecoveredCrashes.incrementAndGet();
-                crashInfo = new CrashInfo(crashInfo.crashType, crashInfo.packageName, 
-                                        crashInfo.errorMessage, crashInfo.stackTrace, true);
-                sCrashHistory.put(crashKey, crashInfo);
-                Logger.d(TAG, "Crash successfully recovered");
-            } else {
-                Logger.w(TAG, "Crash recovery failed");
-            }
+            // Uncaught exceptions terminate their thread; logging cannot recover that thread.
+            Logger.w(TAG, "Crash recorded without suppressing default process handling");
             
             // Write crash log
             writeCrashLog(crashInfo);

@@ -15,6 +15,7 @@ import com.android.prison.tweaks.ClassLoaderProxy;
 public class NativeCrashPrevention {
     private static final String TAG = NativeCrashPrevention.class.getSimpleName();
     private static boolean sIsInitialized = false;
+    private static Thread.UncaughtExceptionHandler sPreviousExceptionHandler;
     
     // Cache for native crash prevention attempts
     private static final Map<String, PreventionResult> sPreventionCache = new HashMap<>();
@@ -86,6 +87,12 @@ public class NativeCrashPrevention {
      */
     private static void installSignalHandlers() {
         try {
+            sPreviousExceptionHandler = Thread.getDefaultUncaughtExceptionHandler();
+            if (sPreviousExceptionHandler == null) {
+                Logger.w(TAG, "No default exception handler is available; leaving it unchanged");
+                return;
+            }
+
             // This would be implemented with native code (JNI)
             // For now, we'll use Java-based prevention
             Logger.d(TAG, "Signal handlers prepared (requires native implementation)");
@@ -115,27 +122,15 @@ public class NativeCrashPrevention {
             
             // Check if this is a native crash
             if (isNativeCrash(throwable)) {
-                Logger.w(TAG, "Native crash confirmed, attempting recovery");
-                
-                // Try to recover from native crash
-                boolean recovered = attemptNativeCrashRecovery(thread, throwable);
-                
-                if (recovered) {
-                    Logger.d(TAG, "Successfully recovered from native crash");
-                    return; // Prevent crash
-                } else {
-                    Logger.w(TAG, "Failed to recover from native crash");
-                }
+                Logger.w(TAG, "Native crash-like exception detected; preserving default process handling");
             }
-            
-            // If we can't recover, delegate to the original handler
-            Thread.UncaughtExceptionHandler originalHandler = getOriginalExceptionHandler();
+        } catch (Exception e) {
+            Logger.e(TAG, "Error handling native crash: " + e.getMessage());
+        } finally {
+            Thread.UncaughtExceptionHandler originalHandler = sPreviousExceptionHandler;
             if (originalHandler != null) {
                 originalHandler.uncaughtException(thread, throwable);
             }
-            
-        } catch (Exception e) {
-            Logger.e(TAG, "Error handling native crash: " + e.getMessage());
         }
     }
     

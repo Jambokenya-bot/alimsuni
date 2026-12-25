@@ -1,17 +1,32 @@
 package com.android.prison.utils;
 
 public class StackTraceFilter {
+    private static boolean sInstalled;
+
     static {
         install();
     }
 
-    public static void install() {
+    public static synchronized void install() {
+        if (sInstalled) {
+            return;
+        }
         try {
+            Thread.UncaughtExceptionHandler previousHandler =
+                Thread.getDefaultUncaughtExceptionHandler();
+            if (previousHandler == null) {
+                return;
+            }
+
             Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
                 StackTraceElement[] original = e.getStackTrace();
                 e.setStackTrace(filterStackTrace(original));
+                previousHandler.uncaughtException(t, e);
             });
-        } catch (Throwable ignored) {}
+            sInstalled = true;
+        } catch (RuntimeException error) {
+            Logger.w("StackTraceFilter", "Could not install stack trace filter", error);
+        }
     }
 
     private static StackTraceElement[] filterStackTrace(StackTraceElement[] stack) {
